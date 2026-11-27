@@ -18,7 +18,10 @@ Date: 27 November 2026, Asia/Kolkata.
 | OpenAPI snapshot | 25 paths, 21 distinct schemas; exact decimal strings and same-origin server verified |
 | Docker images / Compose startup | Both multi-stage images built; all three services healthy; only loopback web port published |
 | Windows launcher | Passed using the per-user Docker Desktop installation and existing configuration |
-| Public HTTPS / VPS deployment | **Not run: no target host/domain configured** |
+| Free-host container | `Dockerfile.render` built; 3 Playwright workflows passed against Neon under 0.1 CPU / 512 MiB, in 2.4 minutes |
+| Accounted memory in free-host browser run | Peak 400.6 MiB, limit 512 MiB; no OOM kill |
+| Neon access | PostgreSQL 18.7, restricted application role, verified client TLS 1.3 and certificate verification |
+| Public HTTPS / VPS deployment | Render deployment pending private GitHub repository access; no VPS configured |
 
 Backend tests passed both against an isolated installed PostgreSQL instance and through Testcontainers with Docker PostgreSQL 18. The Docker retry completed all 26 tests without failures, errors or skips in 2 minutes 42 seconds. Browser tests use actual APIs and disposable records. The host test compiler was JDK 24 targeting release 21; the actual Docker build and runtime use Java 21 LTS (runtime Temurin 21.0.13.1). Docker used Desktop 4.100.1, Engine 29.9.3, Compose 5.7.1 and Linux/amd64.
 
@@ -33,5 +36,9 @@ Nginx responses were checked for CSP, DENY framing, nosniff and no-cache HTML. B
 The optional smoke restart mode actually restarted the API container while a disposable user's timer was running. The same authenticated session and timer remained valid after readiness returned, elapsed time increased, and the account retained exactly `99.90`; the test then stopped its timer and deleted its user. The separate Docker restore drill used the freshly initialized application schema; the earlier native populated-fixture drill provides the exact `999.90` and running-timer backup evidence. Neither drill overwrote the application database.
 
 The Windows launcher successfully repeated the build/start/wait sequence without replacing `.env` or database storage. API/web non-root users, read-only filesystems, dropped capabilities and private database/API ports were inspected. Both the original native services at http://127.0.0.1:4200 and the independent Docker deployment at http://localhost:8088 remain running as requested.
+
+The free-host follow-up uses the same Java/Angular source in a single Nginx/API container and a separate Neon acceptance branch. It passed all three browser workflows in 2.4 minutes with explicit slow-deployment wait budgets. Initial runs exposed a too-small three-connection pool and short waits under remote database latency; the Render profile now uses six connections, a 30-second acquisition wait and bounded JDBC connect/read times. Password hashing and functional/security assertions were retained. Peak cgroup-accounted memory was 400.6 MiB under a hard 512 MiB limit and 0.1 CPU cap. Local Docker Desktop DNS instability required a temporary host mapping only in the acceptance harness; TLS certificate/hostname verification remained enabled. No fixed IP is included in the deployment configuration.
+
+The private source repository https://github.com/abhideole17/lifeos was created and the source/Blueprint pushed. The first push intentionally skipped hosted CI; existing local/Testcontainers results are the observed evidence. Render rejected the initial Blueprint request because it could not access the private repository. No new Render service or successful public deployment is claimed until that access is granted and the actual deployment is verified. See [Render/Neon operations](RENDER.md).
 
 CI includes these image/startup/smoke/browser checks and retains failure artifacts, but no hosted GitHub Actions or VPS deployment run is claimed. Trusted public HTTPS, target resource sizing, off-server backup scheduling, image/JVM vulnerability review and external security testing remain target-environment responsibilities.

@@ -53,7 +53,7 @@ Use an isolated database/Neon branch for acceptance. Run the image with 512 MB m
 For slower hosted E2E checks, retain all assertions and set the wait budgets explicitly:
 
 ```sh
-BASE_URL=https://YOUR_SERVICE.onrender.com E2E_TIMEOUT_MS=180000 E2E_EXPECT_TIMEOUT_MS=60000 npm run e2e
+BASE_URL=https://YOUR_SERVICE.onrender.com E2E_TIMEOUT_MS=240000 E2E_EXPECT_TIMEOUT_MS=60000 npm run e2e
 ```
 
 For local single-container restart verification:
@@ -65,6 +65,8 @@ BASE_URL=http://127.0.0.1:8090 VERIFY_RESTART=1 RESTART_CONTAINER=lifeos-render-
 This intentionally restarts that named local test container. It is not a command to restart a remote Render service. Without `RESTART_CONTAINER`, the existing optional restart mode targets the Compose API service.
 
 Local Docker Desktop exhibited intermittent Neon DNS failures. The acceptance harness can temporarily map the hostname to its normally resolved address while retaining TLS hostname/certificate verification. No fixed address is included in the production image, Blueprint or source configuration. Actual Render DNS, public HTTPS and deployed application acceptance must be verified separately.
+
+Observed local result: the final six-connection profile passed all three browser workflows in 2.4 minutes under a hard 0.1 CPU / 512 MiB limit. Peak cgroup-accounted memory was 400.6 MiB, with no OOM kill. Initial three-connection and short-wait runs failed and were corrected before this result. Public deployment is still pending: Render could not access the private repository during the first Blueprint request. The GitHub repository/branch/Blueprint were independently verified; Render's GitHub app must be granted access while retaining its existing repository selections.
 
 ## Backups and recovery
 

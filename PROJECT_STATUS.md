@@ -39,6 +39,8 @@ See [validation details](docs/VALIDATION.md) for the verification boundary.
 
 Firebase follow-up: a separate project, `lifeos-abhishek-20261127`, was created successfully. Billing is disabled, and the user requested a free solution. No application Hosting release, Cloud Run service or Cloud SQL instance has been deployed. See [Firebase status and free alternatives](docs/FIREBASE.md). Existing local deployments remain available.
 
+The user subsequently selected free Render + Neon hosting. The Free Neon project and separate production/acceptance branches are provisioned with restricted database roles. A private GitHub repository is created and source pushed. The combined Render image passed smoke and all three browser workflows against Neon under 0.1 CPU / 512 MiB, with peak accounted memory of 400.6 MiB. Render's initial Blueprint request was rejected because its GitHub app lacks access to the private repository; public deployment remains pending. See [Render deployment](docs/RENDER.md).
+
 ## Architecture decisions
 
 1. Modular monolith: controllers derive authenticated identity and use DTOs; transactional services enforce invariants.
