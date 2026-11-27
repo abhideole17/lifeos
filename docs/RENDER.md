@@ -68,6 +68,8 @@ Local Docker Desktop exhibited intermittent Neon DNS failures. The acceptance ha
 
 Observed local result: the final six-connection profile passed all three browser workflows in 2.4 minutes under a hard 0.1 CPU / 512 MiB limit. Peak cgroup-accounted memory was 400.6 MiB, with no OOM kill. Initial three-connection and short-wait runs failed and were corrected before this result. Public deployment is still pending: Render could not access the private repository during the first Blueprint request. The GitHub repository/branch/Blueprint were independently verified; Render's GitHub app must be granted access while retaining its existing repository selections.
 
+The full-container restart smoke passed as well: session, running timer and exact `99.90` balance survived; OpenAPI and own-user cleanup completed. Under the strict local CPU cap, observed process cold starts were about 168–179 seconds. Stop the isolated acceptance container after testing to let its Neon branch become idle. The two original local app environments can remain available independently.
+
 ## Backups and recovery
 
 Use the direct Neon endpoint for `pg_dump`/`pg_restore`, with credentials in the client's protected environment and certificate verification enabled. The existing Compose backup script targets its local `db` service and does not automatically back up Neon. The Free plan's short instant-restore history is not a scheduled off-server backup. Keep independent encrypted backups and verify restores into a separate database before recovery. Do not rely on the container filesystem for persistence.
