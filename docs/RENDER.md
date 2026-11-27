@@ -70,6 +70,12 @@ Observed local result: the final six-connection profile passed all three browser
 
 The full-container restart smoke passed as well: session, running timer and exact `99.90` balance survived; OpenAPI and own-user cleanup completed. Under the strict local CPU cap, observed process cold starts were about 168–179 seconds. Stop the isolated acceptance container after testing to let its Neon branch become idle. The two original local app environments can remain available independently.
 
+The image explicitly sets `STOPSIGNAL SIGTERM` for its supervisor. The inherited Nginx image signal was SIGQUIT, which forced the earlier local restart to terminate after its timeout; persistence still passed. After correcting the signal, a supervisor stop test exited cleanly with code 0 and no OOM kill. The isolated acceptance container is now stopped so its readiness probes do not keep Neon awake. The original local environments remain running.
+
+## Pending repository access
+
+Render's initial Blueprint request returned HTTP 400 because the private source could not be accessed. GitHub confirmed that `main` and `render.yaml` are present. In [Render's GitHub app configuration](https://github.com/apps/render/installations/new), add `abhideole17/lifeos` to its repository selection while retaining existing selections such as `automatingQA`. Then retry the Blueprint plan, verify it requests only the Free web service, supply the database variables through Render's secret configuration, and complete the required reviewed-plan approval before applying it. No public Render release is currently claimed.
+
 ## Backups and recovery
 
 Use the direct Neon endpoint for `pg_dump`/`pg_restore`, with credentials in the client's protected environment and certificate verification enabled. The existing Compose backup script targets its local `db` service and does not automatically back up Neon. The Free plan's short instant-restore history is not a scheduled off-server backup. Keep independent encrypted backups and verify restores into a separate database before recovery. Do not rely on the container filesystem for persistence.

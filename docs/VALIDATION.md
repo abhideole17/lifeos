@@ -22,6 +22,7 @@ Date: 27 November 2026, Asia/Kolkata.
 | Accounted memory in free-host browser run | Peak 400.6 MiB, limit 512 MiB; no OOM kill |
 | Neon access | PostgreSQL 18.7, restricted application role, verified client TLS 1.3 and certificate verification |
 | Combined-container restart | Passed: session, RUNNING timer, elapsed time and exact balance survived; smoke/OpenAPI and test-user cleanup completed |
+| Supervisor stop signal | Final image sets SIGTERM; stop check exited 0 without an OOM kill |
 | Public HTTPS / VPS deployment | Render deployment pending private GitHub repository access; no VPS configured |
 
 Backend tests passed both against an isolated installed PostgreSQL instance and through Testcontainers with Docker PostgreSQL 18. The Docker retry completed all 26 tests without failures, errors or skips in 2 minutes 42 seconds. Browser tests use actual APIs and disposable records. The host test compiler was JDK 24 targeting release 21; the actual Docker build and runtime use Java 21 LTS (runtime Temurin 21.0.13.1). Docker used Desktop 4.100.1, Engine 29.9.3, Compose 5.7.1 and Linux/amd64.
@@ -41,6 +42,8 @@ The Windows launcher successfully repeated the build/start/wait sequence without
 The free-host follow-up uses the same Java/Angular source in a single Nginx/API container and a separate Neon acceptance branch. It passed all three browser workflows in 2.4 minutes with explicit slow-deployment wait budgets. Initial runs exposed a too-small three-connection pool and short waits under remote database latency; the Render profile now uses six connections, a 30-second acquisition wait and bounded JDBC connect/read times. Password hashing and functional/security assertions were retained. Peak cgroup-accounted memory was 400.6 MiB under a hard 512 MiB limit and 0.1 CPU cap. Local Docker Desktop DNS instability required a temporary host mapping only in the acceptance harness; TLS certificate/hostname verification remained enabled. No fixed IP is included in the deployment configuration.
 
 The named combined-container restart smoke also completed with exit code 0. The authenticated session, RUNNING timer identity, elapsed time and exact `99.90` balance persisted through a real restart; its OpenAPI check and own-user cleanup then passed. Observed process cold starts at the strict 0.1 CPU cap were about 168–179 seconds. The acceptance container can be stopped after verification so its health probes do not keep the isolated Neon branch awake.
+
+The restart persistence run also withstood the inherited Nginx SIGQUIT stop signal's eventual forced termination. The final image overrides that signal to SIGTERM so the supervisor can forward shutdown to both children; a separate stop-dispatch check exited with code 0. The acceptance container is stopped. Original native and Compose previews remain available.
 
 The private source repository https://github.com/abhideole17/lifeos was created and the source/Blueprint pushed. The first push intentionally skipped hosted CI; existing local/Testcontainers results are the observed evidence. Render rejected the initial Blueprint request because it could not access the private repository. No new Render service or successful public deployment is claimed until that access is granted and the actual deployment is verified. See [Render/Neon operations](RENDER.md).
 
