@@ -1,0 +1,10 @@
+# Use with: docker compose -f compose.yaml -f compose.dev.yaml up --build -d --wait
+services:
+  db:
+    ports: ['127.0.0.1:5432:5432']
+  api:
+    ports: ['127.0.0.1:8080:8080']
+    environment:
+      SECURE_COOKIE: 'false'
+      FRONTEND_URL: http://localhost:4200
+      SPRING_PROFILES_ACTIVE: development

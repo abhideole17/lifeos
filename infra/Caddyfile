@@ -1,0 +1,5 @@
+# Install Caddy on the VPS, point DNS here, then replace this hostname.
+lifeos.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8088
+}

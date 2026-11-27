@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: lifeos
+  profiles:
+    active: ${ACTIVE_PROFILE:default}
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/lifeos}
+    username: ${DATABASE_USERNAME:lifeos}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL_SIZE:10}
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: none
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+lifeos:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  secure-cookie: ${SECURE_COOKIE:true}
+  session-days: ${SESSION_DAYS:14}
+springdoc:
+  use-fqn: true
+  swagger-ui:
+    path: /api/docs
+    csrf:
+      enabled: true
+  api-docs:
+    path: /api/openapi
+logging:
+  level:
+    org.hibernate.orm.jdbc.error: 'OFF'
+  structured:
+    format:
+      console: ecs

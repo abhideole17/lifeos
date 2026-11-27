@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: lifeos
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    maxShutdownDelaySeconds: 40
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: SPRING_FLYWAY_URL
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: SECURE_COOKIE
+        value: "true"
+      - key: ACTIVE_PROFILE
+        value: production

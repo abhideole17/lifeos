@@ -1,0 +1,66 @@
+name: Verify LIFEOS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: lifeos_test
+          POSTGRES_USER: lifeos
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U lifeos -d lifeos_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/lifeos_test
+      TEST_DATABASE_USERNAME: lifeos
+      TEST_DATABASE_PASSWORD: ephemeral-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21', cache: maven, cache-dependency-path: backend/pom.xml}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: frontend/.nvmrc, cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - name: Backend verification
+        run: mvn -B -f backend/pom.xml verify
+      - name: Frontend verification
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm audit --omit=dev --audit-level=high
+      - name: Verify container deployment
+        run: |
+          cp .env.example .env
+          echo "POSTGRES_ADMIN_PASSWORD=$(openssl rand -hex 32)" >> .env
+          echo "DATABASE_PASSWORD=$(openssl rand -hex 32)" >> .env
+          echo 'SECURE_COOKIE=false' >> .env
+          echo 'FRONTEND_URL=http://127.0.0.1:8088' >> .env
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 240
+          BASE_URL=http://127.0.0.1:8088 node scripts/smoke.mjs
+      - name: Browser integration tests against containers
+        working-directory: frontend
+        env: {BASE_URL: 'http://127.0.0.1:8088', BROWSER_CHANNEL: chromium}
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Diagnostics
+        if: failure()
+        run: docker compose logs --tail=150
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            backend/target/surefire-reports
+            frontend/playwright-report
+      - name: Stop containers
+        if: always()
+        run: docker compose down

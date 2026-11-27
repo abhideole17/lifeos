@@ -1,0 +1,42 @@
+FROM node:24.15.0-alpine AS frontend
+WORKDIR /src
+COPY frontend/package*.json ./
+RUN --mount=type=cache,id=lifeos-npm,target=/root/.npm npm ci --no-fund --no-audit
+COPY frontend/ ./
+RUN npm run build
+
+FROM maven:3.9-eclipse-temurin-21 AS backend
+WORKDIR /src
+COPY backend/pom.xml ./
+COPY backend/src ./src
+RUN --mount=type=cache,id=lifeos-maven,target=/root/.m2 mvn -B -DskipTests package
+
+FROM eclipse-temurin:21-jre-alpine AS java
+
+FROM nginxinc/nginx-unprivileged:stable-alpine
+USER root
+COPY --from=java /opt/java/openjdk /opt/java/openjdk
+RUN addgroup -S lifeos && adduser -S lifeos -G lifeos
+WORKDIR /app
+COPY --from=backend --chown=lifeos:lifeos /src/target/lifeos-api-1.0.0.jar /app/app.jar
+COPY --from=frontend /src/dist/lifeos/browser /usr/share/nginx/html
+COPY infra/render/nginx.conf.template /app/nginx.conf.template
+COPY infra/render/start.sh /app/start.sh
+USER lifeos
+ENV PORT=10000 \
+    JAVA_HOME=/opt/java/openjdk \
+    PATH=/opt/java/openjdk/bin:$PATH \
+    SECURE_COOKIE=true \
+    ACTIVE_PROFILE=production \
+    DATABASE_POOL_SIZE=6 \
+    SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT=30000 \
+    SPRING_FLYWAY_CONNECT_RETRIES=5 \
+    SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=0 \
+    SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT=60000 \
+    SPRING_DATASOURCE_HIKARI_KEEPALIVE_TIME=0 \
+    SERVER_TOMCAT_THREADS_MAX=32 \
+    SERVER_TOMCAT_THREADS_MIN_SPARE=2 \
+    JAVA_TOOL_OPTIONS="-Xms32m -Xmx192m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=32m -XX:MaxDirectMemorySize=16m -Xss256k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError -Djava.awt.headless=true"
+EXPOSE 10000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=300s --retries=5 CMD wget -q -O - "http://127.0.0.1:${PORT}/healthz" || exit 1
+ENTRYPOINT ["/bin/sh","/app/start.sh"]

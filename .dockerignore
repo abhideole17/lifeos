@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/target
+**/dist
+**/.angular
+**/.env
+**/.env.*
+!**/.env.example
+**/playwright-report
+**/test-results
+**/backups
+**/*.log
