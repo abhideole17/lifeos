@@ -1,12 +1,12 @@
 # Firebase deployment status and free alternatives
 
-Updated 27 November 2026, Asia/Kolkata.
+Updated 28 November 2026, Asia/Kolkata.
 
 The user authorized a separate Firebase project. Project `lifeos-abhishek-20261127` (display name LIFEOS, project number 606167429659) was created successfully and is recorded in `.firebaserc`. The existing SinglePageNotepad and testfire projects were not changed.
 
 Project console: https://console.firebase.google.com/project/lifeos-abhishek-20261127/overview
 
-Billing is disabled and the user explicitly requested a free solution. No Cloud Run service, Cloud SQL instance or paid infrastructure was provisioned. No Hosting version containing the application was deployed. The original local Docker/native environments remain the working deployments. Creating the Firebase project does not mean the full application is online.
+Billing is disabled and the user explicitly requested a free solution. No Cloud Run service, Cloud SQL instance or paid infrastructure was provisioned. No Hosting version containing the application was deployed. The original local Docker/native environments remain available, and the selected Free Render + Free Neon alternative is live at https://lifeos-kya9.onrender.com. Creating the Firebase project does not mean the full application is online.
 
 ## Why the existing application cannot run wholly on free Firebase
 
@@ -28,6 +28,6 @@ For Render + Neon, serving UI and API together avoids the current Firebase cooki
 
 At verification, Render documents 512 MB Free web instances, 750 free instance-hours per workspace per month and spin-down after 15 minutes; its free PostgreSQL expires after 30 days, so it should not be the permanent LIFEOS database. Neon currently lists 1 GB storage, 100 CU-hours and 5 GB public transfer per project on Free. These provider limits can change; recheck them before provisioning.
 
-Follow-up: the user selected Render + Neon, connected both providers, confirmed the Render workspace, and authorized a private GitHub repository. The Free Neon LIFEOS project and isolated acceptance branch are provisioned, and the private repository https://github.com/abhideole17/lifeos is created. See [the deployment configuration](RENDER.md). Public deployment remains pending until remote startup and acceptance checks succeed; this does not enable Firebase billing.
+Follow-up: the user selected Render + Neon, connected both providers, confirmed the Render workspace, and subsequently authorized public repository visibility. The public repository https://github.com/abhideole17/lifeos is deployed at https://lifeos-kya9.onrender.com. Public smoke and all three hosted browser workflows passed. See [the deployment evidence and configuration](RENDER.md). Firebase billing remains disabled.
 
 References: [Render Free](https://render.com/docs/free), [Render Docker hosting](https://render.com/hosting/docker), [Render pricing](https://render.com/pricing), [Neon plans](https://neon.com/docs/introduction/plans), [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).

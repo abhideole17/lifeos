@@ -1,10 +1,10 @@
 # LIFEOS project status
 
-Updated: **27 November 2026** (Asia/Kolkata).
+Updated: **28 November 2026** (Asia/Kolkata).
 
 ## Delivery state
 
-The Angular/Spring Boot/PostgreSQL implementation is complete for the core time, finance, budgeting, goal and reporting workflows below. **Both Docker images build, all three Compose services are healthy, and smoke/restart/browser acceptance passed against that exact stack.** Public HTTPS/VPS deployment and independent security certification remain outside the observed local verification.
+The Angular/Spring Boot/PostgreSQL implementation is complete for the core time, finance, budgeting, goal and reporting workflows below. **Both Docker images build, all three Compose services are healthy, and smoke/restart/browser acceptance passed against that exact stack.** **Public HTTPS deployment is live at [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com), with smoke and all three browser workflows passing against the actual hosted application.** Independent security certification and VPS deployment are not claimed.
 
 ## Phase results
 
@@ -39,7 +39,7 @@ See [validation details](docs/VALIDATION.md) for the verification boundary.
 
 Firebase follow-up: a separate project, `lifeos-abhishek-20261127`, was created successfully. Billing is disabled, and the user requested a free solution. No application Hosting release, Cloud Run service or Cloud SQL instance has been deployed. See [Firebase status and free alternatives](docs/FIREBASE.md). Existing local deployments remain available.
 
-The user subsequently selected free Render + Neon hosting. The Free Neon project and separate production/acceptance branches are provisioned with restricted database roles. A private GitHub repository is created and source pushed. The combined Render image passed smoke, full-container restart persistence and all three browser workflows against Neon under 0.1 CPU / 512 MiB, with peak accounted memory of 400.6 MiB. Render's initial Blueprint request was rejected because its GitHub app lacks access to the private repository; public deployment remains pending. See [Render deployment](docs/RENDER.md).
+The user selected Free Render + Free Neon and subsequently authorized public source visibility. The [public repository](https://github.com/abhideole17/lifeos) is deployed through one Free Render web service in Singapore, backed by the restricted Neon production role. Public deployment `7f34196` passed smoke and all three browser workflows (1.4m); `/healthz` returns UP and is configured as Render's HTTP readiness check. The earlier local free-resource acceptance also passed restart persistence and measured 400.6 MiB peak memory. See [Render deployment](docs/RENDER.md).
 
 ## Architecture decisions
 
@@ -52,12 +52,12 @@ The user subsequently selected free Render + Neon hosting. The Free Neon project
 7. Empty accounts and API-derived reports. Only category definitions are provisioned; no fabricated financial/activity records are seeded.
 8. AI is an optional boundary with no active provider or frontend key.
 
-## Unverified deployment gates
+## Deployment and operational checks
 
 - [x] Build both Docker images and start production Compose on a Docker daemon.
 - [x] Observe healthy containers and run smoke/Playwright against that exact stack.
 - [ ] Review container/JVM vulnerabilities and resource limits on the target infrastructure.
-- [ ] Configure a real domain/trusted HTTPS and verify Secure cookies/certificate renewal.
+- [x] Verify the public Render HTTPS origin, Secure cookies and actual hosted browser workflows. Render manages TLS; certificate renewal has not been observed over time. A custom domain is optional.
 - [ ] Configure encrypted off-server retention/backup alerts and repeat the restore drill on the target host.
 - [ ] Configure repository/environment secrets and observe the optional deployment workflow, if used.
 
@@ -76,4 +76,4 @@ Retry environment: Docker Desktop 4.100.1, Engine 29.9.3 and Compose 5.7.1 on Li
 
 ## Recommended next steps
 
-Provision HTTPS/backups/monitoring and observe CI on the real repository. Before public multi-user launch, add verified email/recovery/MFA, trusted ingress abuse controls, measured load tests, export jobs and catalog limits. Extend debt/habits/AI after deploying the verified core.
+Configure independent backups/monitoring and observe hosted CI on the repository. Before expanding beyond a small public hobby deployment, add verified email/recovery/MFA, trusted ingress abuse controls, measured load tests, export jobs and catalog limits. Extend debt/habits/AI after deploying the verified core.

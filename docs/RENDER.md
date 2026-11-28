@@ -4,16 +4,16 @@ LIFEOS keeps its Angular, Spring Boot/Java 21 and PostgreSQL implementation. One
 
 ## Selected infrastructure
 
-- Private source repository: https://github.com/abhideole17/lifeos
+- Public source repository: https://github.com/abhideole17/lifeos
 - Render: the user-confirmed workspace `tea-d2moslbipnbc73f5deqg`; one **Free** web service in Singapore. No Render database, paid worker, cron job or persistent disk is requested.
 - Neon: **Free** organization `org-rough-sky-17134141`, project `quiet-voice-93655740` (LIFEOS), PostgreSQL 18, Singapore (`aws-ap-southeast-1`), fixed 0.25 CU with the Free plan's automatic suspension behavior.
 - Production branch: `br-hidden-boat-bih50pcj`; isolated acceptance branch: `br-dark-lake-biz9o94b`. Database: `lifeos`. The application role, `lifeos_app`, is not a superuser and cannot create databases/roles or bypass row-level security. It can create/migrate application objects in this database's public schema. The administrator provisioned `btree_gist` separately.
 
-The production branch starts empty. Local application databases and credentials are not replaced or uploaded.
+The production branch was initialized by Flyway during the public deployment; it contains no seeded personal records. Local application databases and credentials are not replaced or uploaded.
 
 ## Configuration
 
-`render.yaml` declares the Free plan, Singapore region, `Dockerfile.render`, `/healthz`, a 40-second shutdown allowance and disabled automatic deploys. It contains secret placeholders, never secret values. The published Render JSON Schema validates this configuration; remote planning/deployment must also succeed before treating it as live.
+`render.yaml` declares the Free plan, Singapore region, `Dockerfile.render`, `/healthz`, a 40-second shutdown allowance and disabled automatic deploys. It contains secret placeholders, never secret values. The published Render JSON Schema validates this configuration; the live service was created directly through Render MCP rather than through a Blueprint. The Dashboard HTTP health check is `/healthz`. The Blueprint remains a reproducible deployment alternative; its 40-second shutdown setting is not claimed as an inspected setting of the direct-created service.
 
 Configure these variables through Render's secret configuration:
 
@@ -38,7 +38,7 @@ Do not embed credentials in the URL. A small long-lived instance may use this sa
 
 The runtime bounds Java heap to 192 MB, metaspace to 128 MB, direct memory to 16 MB, code cache to 32 MB and Tomcat threads to 32. It uses Serial GC and first-tier compilation for this small service. Hikari allows six connections, a 30-second acquisition wait, zero minimum idle connections, a 60-second idle timeout and no keepalive traffic. JDBC connect/read timeouts bound stalled connections. These are small-service settings, not load-test certification.
 
-`/healthz` proxies the API's database-aware readiness probe. The supervisor stops both Java and Nginx when either process exits, and forwards shutdown signals. Temporary files live under `/tmp`; application data lives in PostgreSQL. `Dockerfile.render` combines official Nginx and Temurin Alpine images without downloading system packages at startup/build time.
+`/healthz` proxies the API's database-aware readiness probe. The supervisor waits for API readiness before exposing the Nginx port, stops both Java and Nginx when either process exits, and forwards shutdown signals. Temporary files live under `/tmp`; application data lives in PostgreSQL. `Dockerfile.render` combines official Nginx and Temurin Alpine images without downloading system packages at startup/build time.
 
 Render Free currently provides 0.1 CPU and 512 MB, sleeps after 15 idle minutes, can restart services, and shares its included instance-hour allowance with the workspace's other free services. This workspace already has other free services; their allowance is not changed. Neon Free quotas can suspend service when exhausted. No plan upgrade is authorized. Expect cold starts and slower sign-in under these limits.
 
@@ -64,17 +64,28 @@ BASE_URL=http://127.0.0.1:8090 VERIFY_RESTART=1 RESTART_CONTAINER=lifeos-render-
 
 This intentionally restarts that named local test container. It is not a command to restart a remote Render service. Without `RESTART_CONTAINER`, the existing optional restart mode targets the Compose API service.
 
-Local Docker Desktop exhibited intermittent Neon DNS failures. The acceptance harness can temporarily map the hostname to its normally resolved address while retaining TLS hostname/certificate verification. No fixed address is included in the production image, Blueprint or source configuration. Actual Render DNS, public HTTPS and deployed application acceptance must be verified separately.
+Local Docker Desktop exhibited intermittent Neon DNS failures. The acceptance harness can temporarily map the hostname to its normally resolved address while retaining TLS hostname/certificate verification. No fixed address is included in the production image, Blueprint or source configuration. The actual Render deployment separately passed normal DNS, public HTTPS and deployed application acceptance without a fixed host mapping.
 
-Observed local result: the final six-connection profile passed all three browser workflows in 2.4 minutes under a hard 0.1 CPU / 512 MiB limit. Peak cgroup-accounted memory was 400.6 MiB, with no OOM kill. Initial three-connection and short-wait runs failed and were corrected before this result. Public deployment is still pending: Render could not access the private repository during the first Blueprint request. The GitHub repository/branch/Blueprint were independently verified; Render's GitHub app must be granted access while retaining its existing repository selections.
+Observed local result: the final six-connection profile passed all three browser workflows in 2.4 minutes under a hard 0.1 CPU / 512 MiB limit. Peak cgroup-accounted memory was 400.6 MiB, with no OOM kill. Initial three-connection and short-wait runs failed and were corrected before this result. The subsequently authorized public repository resolved the source-access blocker. The actual Render release and its public acceptance checks passed separately.
 
 The full-container restart smoke passed as well: session, running timer and exact `99.90` balance survived; OpenAPI and own-user cleanup completed. Under the strict local CPU cap, observed process cold starts were about 168–179 seconds. Stop the isolated acceptance container after testing to let its Neon branch become idle. The two original local app environments can remain available independently.
 
 The image explicitly sets `STOPSIGNAL SIGTERM` for its supervisor. The inherited Nginx image signal was SIGQUIT, which forced the earlier local restart to terminate after its timeout; persistence still passed. After correcting the signal, a supervisor stop test exited cleanly with code 0 and no OOM kill. The isolated acceptance container is now stopped so its readiness probes do not keep Neon awake. The original local environments remain running.
 
-## Pending repository access
+## Live public release — 28 November 2026
 
-Render's initial Blueprint request returned HTTP 400 because the private source could not be accessed. GitHub confirmed that `main` and `render.yaml` are present. In [Render's GitHub app configuration](https://github.com/apps/render/installations/new), add `abhideole17/lifeos` to its repository selection while retaining existing selections such as `automatingQA`. Then retry the Blueprint plan, verify it requests only the Free web service, supply the database variables through Render's secret configuration, and complete the required reviewed-plan approval before applying it. No public Render release is currently claimed.
+- App: [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com)
+- Dashboard: https://dashboard.render.com/web/srv-dc545it6e07s739c6ji0
+- Service: `srv-dc545it6e07s739c6ji0`; Free, Singapore, one Docker web service.
+- Deployment: `dep-dc545jl6e07s739c6mc0`, observed `live`; build/start duration 2m 53s.
+- Application source: `7f341969786513d73eaabcfb2862f8f93c1221cc`. Later documentation-only commits do not change this deployed application revision.
+- Automatic deployment is disabled. After an application change, push `main`, trigger a manual Render deploy, wait for `live`, and rerun acceptance. A documentation push alone does not redeploy the app.
+- `/healthz`: HTTP 200, `UP`. Render's saved HTTP health check points here.
+- Smoke: passed registration, CSRF/cookies, exact decimal accounting, analytics, timer and OpenAPI; its disposable user was removed.
+- Playwright: all three hosted workflows passed (1.4m), covering full core flows, sign-in again, tenant isolation, mobile navigation and keyboard behavior.
+- Public HTTPS certificate validation, SPA deep routes, CSP, framing protection, nosniff and no-cache HTML were checked. Secure cookie attributes were verified without recording cookie values.
+
+Create an account at the public URL; there is no default password or demonstration financial data. Source is public by the user's explicit authorization. Database secrets remain in Render configuration and are excluded from Git and the delivery archive. No Firebase billing was enabled and no paid database/service was provisioned.
 
 ## Backups and recovery
 

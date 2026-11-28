@@ -2,6 +2,8 @@
 
 A considered home for your time, money and ambitions. LIFEOS is an Angular application backed by a Spring Boot modular monolith and PostgreSQL. Accounts start empty; every dashboard number comes from the API and the database.
 
+Public app: [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com). Create your own account; there is no default login. Render Free can take a few minutes to wake after inactivity.
+
 ## What is implemented
 
 - Registration, sign-in/out, BCrypt passwords, expiring opaque cookie sessions, CSRF, rate limiting and user-scoped data access.
@@ -137,7 +139,7 @@ This is a self-hosted implementation, not a claim of audited production certific
 
 ## Free hosted deployment
 
-For the selected free hosted deployment, see [Render and Neon setup](docs/RENDER.md). The private repository is [abhideole17/lifeos](https://github.com/abhideole17/lifeos). Hosting is not live until its deployment and public acceptance checks pass.
+For the selected free hosted deployment, see [Render and Neon setup](docs/RENDER.md). The public repository is [abhideole17/lifeos](https://github.com/abhideole17/lifeos). The app is live at [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com); public smoke and all three browser acceptance workflows passed on 28 November 2026.
 
 ## Windows local launcher
 
