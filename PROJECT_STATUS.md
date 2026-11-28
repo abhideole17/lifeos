@@ -4,7 +4,7 @@ Updated: **28 November 2026** (Asia/Kolkata).
 
 ## Delivery state
 
-The Angular/Spring Boot/PostgreSQL implementation is complete for the core time, finance, budgeting, goal and reporting workflows below. **Both Docker images build, all three Compose services are healthy, and smoke/restart/browser acceptance passed against that exact stack.** **Public HTTPS deployment is live at [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com), with smoke and all three browser workflows passing against the actual hosted application.** Independent security certification and VPS deployment are not claimed.
+The Angular/Spring Boot/PostgreSQL implementation is complete for the core time, finance, budgeting, goal and reporting workflows below. **Both Docker images build, all three Compose services are healthy, and smoke/restart/browser acceptance passed against that exact stack.** **Public HTTPS deployment is live at [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com), with smoke and all four browser tests, including rendered styles, passing against the actual hosted application.** Independent security certification and VPS deployment are not claimed.
 
 ## Phase results
 
@@ -39,7 +39,7 @@ See [validation details](docs/VALIDATION.md) for the verification boundary.
 
 Firebase follow-up: a separate project, `lifeos-abhishek-20261127`, was created successfully. Billing is disabled, and the user requested a free solution. No application Hosting release, Cloud Run service or Cloud SQL instance has been deployed. See [Firebase status and free alternatives](docs/FIREBASE.md). Existing local deployments remain available.
 
-The user selected Free Render + Free Neon and subsequently authorized public source visibility. The [public repository](https://github.com/abhideole17/lifeos) is deployed through one Free Render web service in Singapore, backed by the restricted Neon production role. Public deployment `7f34196` passed smoke and all three browser workflows (1.4m); `/healthz` returns UP and is configured as Render's HTTP readiness check. The earlier local free-resource acceptance also passed restart persistence and measured 400.6 MiB peak memory. See [Render deployment](docs/RENDER.md).
+The user selected Free Render + Free Neon and subsequently authorized public source visibility. The [public repository](https://github.com/abhideole17/lifeos) is deployed through one Free Render web service in Singapore, backed by the restricted Neon production role. Public deployment `3c3097f` passed smoke and all four browser tests (1.6m); `/healthz` returns UP and is configured as Render's HTTP readiness check. The earlier local free-resource acceptance also passed restart persistence and measured 400.6 MiB peak memory. See [Render deployment](docs/RENDER.md).
 
 ## Architecture decisions
 

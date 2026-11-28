@@ -139,7 +139,7 @@ This is a self-hosted implementation, not a claim of audited production certific
 
 ## Free hosted deployment
 
-For the selected free hosted deployment, see [Render and Neon setup](docs/RENDER.md). The public repository is [abhideole17/lifeos](https://github.com/abhideole17/lifeos). The app is live at [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com); public smoke and all three browser acceptance workflows passed on 28 November 2026.
+For the selected free hosted deployment, see [Render and Neon setup](docs/RENDER.md). The public repository is [abhideole17/lifeos](https://github.com/abhideole17/lifeos). The app is live at [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com); public smoke and all four browser acceptance tests, including stylesheet rendering, passed on 28 November 2026.
 
 ## Windows local launcher
 

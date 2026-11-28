@@ -72,7 +72,7 @@ The full-container restart smoke passed as well: session, running timer and exac
 
 The image explicitly sets `STOPSIGNAL SIGTERM` for its supervisor. The inherited Nginx image signal was SIGQUIT, which forced the earlier local restart to terminate after its timeout; persistence still passed. After correcting the signal, a supervisor stop test exited cleanly with code 0 and no OOM kill. The isolated acceptance container is now stopped so its readiness probes do not keep Neon awake. The original local environments remain running.
 
-## Live public release — 28 November 2026
+## Initial public release — 28 November 2026
 
 - App: [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com)
 - Dashboard: https://dashboard.render.com/web/srv-dc545it6e07s739c6ji0
@@ -86,6 +86,12 @@ The image explicitly sets `STOPSIGNAL SIGTERM` for its supervisor. The inherited
 - Public HTTPS certificate validation, SPA deep routes, CSP, framing protection, nosniff and no-cache HTML were checked. Secure cookie attributes were verified without recording cookie values.
 
 Create an account at the public URL; there is no default password or demonstration financial data. Source is public by the user's explicit authorization. Database secrets remain in Render configuration and are excluded from Git and the delivery archive. No Firebase billing was enabled and no paid database/service was provisioned.
+
+### Stylesheet correction — 28 November 2026
+
+The initial functional workflows passed while the welcome page was unstyled. Angular's critical-CSS optimization emitted a print-only stylesheet plus an inline activation script; the existing `script-src 'self'` policy blocked that script. The production build now sets `optimization.styles.inlineCritical=false`, retaining minification and emitting a normal external stylesheet link. The security policy is unchanged.
+
+The added rendering regression failed against the initial public release (`display: block` instead of `grid`), then passed against the corrected production build with the same CSP. The corrected hosted release `3c3097f61dbf3608e363e74cdaf60d6f30bedd98` / `dep-dc557akipgvc73fjb9tg` passed the public smoke and all four Playwright tests (1.6m), including desktop/mobile computed styles, no print-only stylesheet and no CSP console errors. A live browser screenshot was inspected after release. The original three workflows cover functional behavior; the fourth specifically covers this previously missed rendering failure.
 
 ## Backups and recovery
 

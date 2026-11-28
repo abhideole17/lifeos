@@ -23,7 +23,7 @@ Date: 28 November 2026, Asia/Kolkata.
 | Neon access | PostgreSQL 18.7, restricted application role, verified client TLS 1.3 and certificate verification |
 | Combined-container restart | Passed: session, RUNNING timer, elapsed time and exact balance survived; smoke/OpenAPI and test-user cleanup completed |
 | Supervisor stop signal | Final image sets SIGTERM; stop check exited 0 without an OOM kill |
-| Public HTTPS deployment | Render Free + Neon Free live at https://lifeos-kya9.onrender.com; public smoke and all 3 Playwright workflows passed (1.4m); no VPS configured |
+| Public HTTPS deployment | Render Free + Neon Free live at https://lifeos-kya9.onrender.com; public smoke and all 4 Playwright tests passed (1.6m), including applied styles; no VPS configured |
 
 Backend tests passed both against an isolated installed PostgreSQL instance and through Testcontainers with Docker PostgreSQL 18. The Docker retry completed all 26 tests without failures, errors or skips in 2 minutes 42 seconds. Browser tests use actual APIs and disposable records. The host test compiler was JDK 24 targeting release 21; the actual Docker build and runtime use Java 21 LTS (runtime Temurin 21.0.13.1). Docker used Desktop 4.100.1, Engine 29.9.3, Compose 5.7.1 and Linux/amd64.
 
@@ -48,3 +48,9 @@ The restart persistence run also withstood the inherited Nginx SIGQUIT stop sign
 The user authorized making https://github.com/abhideole17/lifeos public. Application commit `7f341969786513d73eaabcfb2862f8f93c1221cc` was deployed as `dep-dc545jl6e07s739c6mc0` on Free Render service `srv-dc545it6e07s739c6ji0`. Render reported `live` after 2m 53s. Public smoke and all three Playwright workflows passed (1.4m) against https://lifeos-kya9.onrender.com, using disposable test users and real production APIs. Flyway version 1 completed successfully in the Neon production branch. The saved Render HTTP health check is `/healthz`; its public response was 200/UP. HTTPS certificate validation, SPA deep routes and response security/cache headers passed. Public source history was scanned for committed credentials before the visibility change. The initial push intentionally skipped hosted CI; no hosted CI run is claimed. See [Render/Neon operations](RENDER.md).
 
 CI includes these image/startup/smoke/browser checks and retains failure artifacts, but no hosted GitHub Actions or VPS deployment run is claimed. Trusted public HTTPS and actual hosted functional acceptance are now verified. Long-term certificate renewal, load capacity, off-server backup scheduling, image/JVM vulnerability review and external security testing remain operational responsibilities.
+
+### Stylesheet correction — 28 November 2026
+
+The initial functional workflows passed while the welcome page was unstyled. Angular's critical-CSS optimization emitted a print-only stylesheet plus an inline activation script; the existing `script-src 'self'` policy blocked that script. The production build now sets `optimization.styles.inlineCritical=false`, retaining minification and emitting a normal external stylesheet link. The security policy is unchanged.
+
+The added rendering regression failed against the initial public release (`display: block` instead of `grid`), then passed against the corrected production build with the same CSP. The corrected hosted release `3c3097f61dbf3608e363e74cdaf60d6f30bedd98` / `dep-dc557akipgvc73fjb9tg` passed the public smoke and all four Playwright tests (1.6m), including desktop/mobile computed styles, no print-only stylesheet and no CSP console errors. A live browser screenshot was inspected after release. The original three workflows cover functional behavior; the fourth specifically covers this previously missed rendering failure.
