@@ -20,21 +20,35 @@ mkdir -p /tmp/lifeos-nginx/client /tmp/lifeos-nginx/proxy /tmp/lifeos-nginx/fast
 envsubst '${PORT}' < /app/nginx.conf.template > /tmp/lifeos-nginx/nginx.conf
 nginx -t -c /tmp/lifeos-nginx/nginx.conf
 
-java -jar /app/app.jar --server.port=8081 --server.address=127.0.0.1 &
-api_pid=$!
-nginx -c /tmp/lifeos-nginx/nginx.conf -g 'daemon off;' &
-web_pid=$!
-
+api_pid=''
+web_pid=''
 shutdown() {
   trap - TERM INT
-  kill -QUIT "$web_pid" 2>/dev/null || true
-  kill -TERM "$api_pid" 2>/dev/null || true
-  wait "$api_pid" 2>/dev/null || true
-  wait "$web_pid" 2>/dev/null || true
+  if [ -n "$web_pid" ]; then kill -QUIT "$web_pid" 2>/dev/null || true; fi
+  if [ -n "$api_pid" ]; then kill -TERM "$api_pid" 2>/dev/null || true; fi
+  if [ -n "$api_pid" ]; then wait "$api_pid" 2>/dev/null || true; fi
+  if [ -n "$web_pid" ]; then wait "$web_pid" 2>/dev/null || true; fi
 }
 trap 'shutdown; exit 0' TERM INT
-# Monitor both children, including early startup failures, then stop the sibling.
+java -jar /app/app.jar --server.port=8081 --server.address=127.0.0.1 &
+api_pid=$!
 set +e
+# Render's default TCP probe must not succeed while the API is still booting.
+while kill -0 "$api_pid" 2>/dev/null; do
+  if wget -q -T 5 -O /dev/null http://127.0.0.1:8081/actuator/health/readiness; then break; fi
+  sleep 1 &
+  wait $!
+done
+if ! kill -0 "$api_pid" 2>/dev/null; then
+  wait "$api_pid"
+  result=$?
+  shutdown
+  if [ "$result" -eq 0 ]; then result=1; fi
+  exit "$result"
+fi
+nginx -c /tmp/lifeos-nginx/nginx.conf -g 'daemon off;' &
+web_pid=$!
+# If either process fails after startup, stop its sibling too.
 while kill -0 "$api_pid" 2>/dev/null && kill -0 "$web_pid" 2>/dev/null; do
   sleep 1 &
   wait $!
