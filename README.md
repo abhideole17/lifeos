@@ -6,6 +6,8 @@ Public app: [https://lifeos-kya9.onrender.com](https://lifeos-kya9.onrender.com)
 
 ## What is implemented
 
+The native Android client is in [`mobile/`](mobile/README.md). It uses React Native/Expo and the same hosted LIFEOS account and API, with native navigation, forms, Android date/time pickers, encrypted session storage and server-persisted timers. See its guide for the installable APK build and validation commands.
+
 - Registration, sign-in/out, BCrypt passwords, expiring opaque cookie sessions, CSRF, rate limiting and user-scoped data access.
 - Server-persisted timers with pause/resume/stop, manual activities, corrections, overlap prevention, custom categories, timeline and timezone-aware reports.
 - Multiple currency-aware accounts, income, expenses and same-currency transfers using exact decimal ledger entries; filtering, search, pagination and CSV import/export.

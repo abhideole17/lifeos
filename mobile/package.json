@@ -1,0 +1,47 @@
+{
+  "name": "lifeos-android",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "expo-router/entry",
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "expo": "~58.1.1",
+    "expo-build-properties": "~58.0.12",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
+    "expo-file-system": "~58.0.16",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.34",
+    "expo-secure-store": "~58.0.3",
+    "expo-sharing": "~58.0.24",
+    "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "~19.3.0",
+    "eslint": "^9",
+    "eslint-config-expo": "~58.0.4",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/core/*.test.ts",
+    "export:android": "expo export --platform android",
+    "build:apk": "powershell -ExecutionPolicy Bypass -File scripts/Build-Android.ps1",
+    "smoke": "node --experimental-strip-types scripts/smoke.ts",
+    "lint": "expo lint"
+  },
+  "private": true
+}

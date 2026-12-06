@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "LIFEOS",
+    "slug": "lifeos-android",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "lifeos",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.lifeos.personal",
+      "versionCode": 1,
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#2E244B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": false,
+            "cmakeVersion": "3.31.6"
+          }
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "./plugins/withAndroidBuild.cjs",
+      "expo-router"
+    ],
+    "extra": {
+      "apiUrl": "https://lifeos-kya9.onrender.com"
+    }
+  }
+}

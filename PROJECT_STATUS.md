@@ -77,3 +77,8 @@ Retry environment: Docker Desktop 4.100.1, Engine 29.9.3 and Compose 5.7.1 on Li
 ## Recommended next steps
 
 Configure independent backups/monitoring and observe hosted CI on the repository. Before expanding beyond a small public hobby deployment, add verified email/recovery/MFA, trusted ingress abuse controls, measured load tests, export jobs and catalog limits. Extend debt/habits/AI after deploying the verified core.
+
+
+## Native Android client — 6 December 2026
+
+A React Native / Expo SDK 58 Android client is available in `mobile/`, with an installable signed release APK in the delivery outputs. It uses the existing hosted accounts and API. Native screens cover Today, Time, Money, Plan, Insights and Profile, including server-persisted timers, exact decimal transactions, budgets, goals, preferences and JSON export. The website remains the CSV import/export interface. No new hosting charges or backend deployment are required. See `mobile/README.md` and `docs/ANDROID.md` for build and validation evidence.
