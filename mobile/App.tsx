@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Slot, usePathname, useRouter, type Href } from "expo-router";
 import {
   ActivityIndicator,
@@ -36,6 +36,10 @@ export function Shell() {
   const t = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [pathname]);
   const tab: Tab =
     (Object.keys(routes) as Tab[]).find((key) => routes[key] === pathname) ??
     "home";
@@ -206,7 +210,7 @@ export function Shell() {
         </View>
       )}
       <ScrollView
-        key={tab}
+        ref={scroll}
         style={{ flex: 1 }}
         contentContainerStyle={base.page}
         keyboardShouldPersistTaps="handled"
