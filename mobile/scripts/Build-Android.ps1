@@ -39,6 +39,10 @@ try {
     }
     & npx.cmd expo prebuild --platform android --no-install --no-clean
     if ($LASTEXITCODE) { throw 'Android prebuild failed.' }
+    # Regenerate this single derived cache: interrupted settings evaluation can update
+    # lock hashes before replacing the old native-module list.
+    $autolinkCache = Join-Path $buildRoot 'android\build\generated\autolinking\autolinking.json'
+    if (Test-Path -LiteralPath $autolinkCache) { Remove-Item -LiteralPath $autolinkCache }
     Push-Location android
     try {
         & .\gradlew.bat :app:assembleRelease "-PreactNativeArchitectures=$Architectures" --max-workers=2 --no-daemon '-Dhttp.nonProxyHosts=*'

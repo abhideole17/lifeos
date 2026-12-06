@@ -148,3 +148,5 @@ For the selected free hosted deployment, see [Render and Neon setup](docs/RENDER
 If Docker Desktop is installed per-user and `docker` is missing from the current terminal PATH, run `./scripts/Start-Local.ps1` in PowerShell. It finds both supported installation locations, checks the engine, creates a local HTTP `.env` with random passwords only if none exists, and starts the persistent Compose services. Existing configuration and data volumes are preserved. This launcher is for local use; follow the deployment guide for public HTTPS.
 
 For a disposable Docker test deployment, `VERIFY_RESTART=1` enables an API-container restart during `scripts/smoke.mjs` and checks that authentication, the running timer and account balance survive. Do not enable that mode on a live multi-user deployment during normal use.
+
+Install the [signed Android APK](https://github.com/abhideole17/lifeos/releases/download/android-v1.0.0/LIFEOS-android.apk) on an ARM64 Android 7.0+ phone. Use your existing LIFEOS login. See [Android delivery and checks](docs/ANDROID.md).

@@ -30,6 +30,24 @@ module.exports = (config) => {
         `${marker}\next.ndkVersion = "28.2.13676358"\napply plugin: "expo-root-project"`,
       );
     }
+    // Register before Expo/React root plugins eagerly evaluate the app project.
+    config.modResults.contents = config.modResults.contents.replace(
+      /\n\/\/ LIFEOS bounded library object paths[\s\S]*?^}\r?\n/gm, "",
+    );
+    const libraryConfig = `// LIFEOS bounded library object paths
+subprojects { nativeProject ->
+  nativeProject.afterEvaluate {
+    if (nativeProject.plugins.hasPlugin("com.android.library")) {
+      def cmakeOptions = nativeProject.extensions.getByName("android").defaultConfig.externalNativeBuild.cmake
+      cmakeOptions.arguments.removeAll { it.startsWith("-DCMAKE_OBJECT_PATH_MAX=") }
+      cmakeOptions.arguments.add("-DCMAKE_OBJECT_PATH_MAX=240")
+    }
+  }
+}
+`;
+    config.modResults.contents = config.modResults.contents.replace(
+      'apply plugin: "expo-root-project"', libraryConfig + 'apply plugin: "expo-root-project"',
+    );
     return config;
   });
   return withAppBuildGradle(config, (config) => {
